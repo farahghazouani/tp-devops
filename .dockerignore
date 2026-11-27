@@ -1,0 +1,9 @@
+﻿# Environnement virtuel et caches locaux inutiles dans l'image Docker
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Base SQLite locale et historique Git
+*.db
+.git/
+.github/
