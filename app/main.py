@@ -1,4 +1,4 @@
-"""API REST du TP : catalogue de produits (FastAPI)."""
+﻿"""API REST du TP : catalogue de produits (FastAPI)."""
 
 import os
 import socket
@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 from app.calculs import prix_ttc
 from app.database import Base, Produit, engine, get_session
 
-VERSION = os.getenv("APP_VERSION", "1.0.0")  # fixée par le Dockerfile ou Kubernetes
-Base.metadata.create_all(bind=engine)  # crée la table au démarrage (suffisant pour un TP)
+VERSION = os.getenv("APP_VERSION", "1.0.0")  # Docker ou Kubernetes
+Base.metadata.create_all(bind=engine)  # crée la table au démarrage
 app = FastAPI(title="TP DevOps — API Catalogue", version=VERSION)
 
 
 class ProduitIn(BaseModel):
-    """Données attendues pour créer un produit (validées automatiquement par FastAPI)."""
+    """Champs requis pour créer un produit (validés par FastAPI)."""
     nom: str = Field(min_length=1, max_length=100)
     prix_ht: float = Field(gt=0)
     stock: int = Field(default=0, ge=0)
@@ -33,7 +33,7 @@ def en_dict(p: Produit) -> dict:
 
 @app.get("/")
 def accueil():
-    # hote = nom du conteneur ou du pod : permet de voir la répartition de charge au TP3
+    # hote = nom du conteneur/pod (répartition de charge au TP3)
     return {
         "message": "API Catalogue opérationnelle",
         "version": VERSION,
@@ -43,7 +43,7 @@ def accueil():
 
 @app.get("/health")
 def health():
-    """Sonde de santé : utilisée par Docker (HEALTHCHECK) et Kubernetes (probes)."""
+    """Sonde de santé pour Docker (HEALTHCHECK) et Kubernetes."""
     return {"status": "ok"}
 
 

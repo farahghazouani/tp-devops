@@ -1,19 +1,26 @@
-"""Connexion à la base de données.
-PostgreSQL quand DATABASE_URL est fournie (TP2 docker-compose), SQLite sinon (poste local, CI,
-TP3)."""
+﻿"""Connexion à la base de données.
+Postgres si DATABASE_URL définie (TP2 docker-compose), SQLite sinon."""
 
 import os
 from sqlalchemy import Column, Float, Integer, String, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Principe « 12-factor app » : la configuration vient de l'environnement, jamais du code.
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./local.db")
+# Principe 12-factor app : configuration via l'environnement.
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "sqlite:///./local.db"
+)
 
-# check_same_thread n'existe que pour SQLite (FastAPI sert les requêtes sur plusieurs threads).
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+# check_same_thread est spécifique à SQLite (requêtes multi-threads).
+connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else {}
+)
 
-# pool_pre_ping : vérifie la connexion avant usage (utile si la base redémarre).
-engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
+# pool_pre_ping : vérifie la connexion avant usage.
+engine = create_engine(
+    DATABASE_URL, connect_args=connect_args, pool_pre_ping=True
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 Base = declarative_base()
 
@@ -29,7 +36,7 @@ class Produit(Base):
 
 
 def get_session():
-    """Fournit une session par requête HTTP et la ferme toujours à la fin (dépendance FastAPI)."""
+    """Fournit une session par requête HTTP et la ferme toujours à la fin."""
     session = SessionLocal()
     try:
         yield session

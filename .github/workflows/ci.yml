@@ -1,0 +1,58 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8 pytest httpx
+
+      - name: Vérifier le style avec flake8
+        run: |
+          flake8 app tests
+
+      - name: Lancer les tests unitaires et d'intégration
+        env:
+          DATABASE_URL: sqlite:///./test.db
+        run: |
+          pytest -v
+
+      - name: Nettoyer la base SQLite temporaire
+        if: always()
+        run: |
+          rm -f test.db
+
+  deploy:
+    runs-on: ubuntu-latest
+    # N'exécute le déploiement que si le job 'test' a réussi
+    needs: test
+    # Déploiement conditionnel : uniquement sur un push vers la branche main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Étape de déploiement (à adapter selon ta cible)
+        run: |
+          echo "Déploiement en production validé après succès de flake8 et pytest."
+          # Exemple : déploiement SSH, Docker push, webhook Render/Railway/VPS, etc.
