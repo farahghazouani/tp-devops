@@ -33,7 +33,7 @@ jobs:
         env:
           DATABASE_URL: sqlite:///./test.db
         run: |
-          pytest -v
+          python -m pytest -v
 
       - name: Nettoyer la base SQLite temporaire
         if: always()
